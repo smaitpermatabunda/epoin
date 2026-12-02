@@ -11,53 +11,130 @@
   <meta name="description" content="SiPoin — Sistem Monitoring & Catat Poin Pelanggaran Siswa Realtime" />
   <title>SiPoin — Sistem Monitoring & Catat Poin Pelanggaran Siswa</title>
 
+  <!-- Favicon & Apple Touch Icon (Otomatis membaca file logo.png di folder yang sama) -->
+  <link id="app-favicon" rel="icon" type="image/png" href="./logo.png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="./logo.png" />
+
   <!-- Dynamic App Icon & PWA Manifest for Add to Home Screen -->
   <script>
     (function setupPWA() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#312E81"/>
-              <stop offset="100%" stop-color="#4F46E5"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="112" fill="url(#g)"/>
-          <path d="M256 96l128 54v102c0 88-54.6 168.4-128 196-73.4-27.6-128-108-128-196V150l128-54z" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linejoin="round"/>
-          <path d="M206 258l34 34 68-72" fill="none" stroke="#34D399" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+      function createFallbackPng() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, "#312E81");
+        grad.addColorStop(1, "#4F46E5");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 512, 512, 112);
+        ctx.fill();
 
-        const linkIcon = document.createElement("link");
-        linkIcon.rel = "icon";
-        linkIcon.type = "image/svg+xml";
-        linkIcon.href = iconUrl;
-        document.head.appendChild(linkIcon);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 28;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(256, 96);
+        ctx.lineTo(384, 150);
+        ctx.lineTo(384, 252);
+        ctx.bezierCurveTo(384, 340, 329.4, 420.4, 256, 448);
+        ctx.bezierCurveTo(182.6, 420.4, 128, 340, 128, 252);
+        ctx.lineTo(128, 150);
+        ctx.closePath();
+        ctx.stroke();
 
-        const appleIcon = document.createElement("link");
-        appleIcon.rel = "apple-touch-icon";
-        appleIcon.href = iconUrl;
-        document.head.appendChild(appleIcon);
+        ctx.strokeStyle = "#34D399";
+        ctx.lineWidth = 30;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(206, 258);
+        ctx.lineTo(240, 292);
+        ctx.lineTo(308, 220);
+        ctx.stroke();
 
+        return c.toDataURL("image/png");
+      }
+
+      function normalizeImageToPng(img, size) {
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, Math.round(size * 0.18));
+        ctx.fill();
+
+        const pad = Math.round(size * 0.1);
+        const maxArea = size - pad * 2;
+        const scale = Math.min(maxArea / img.naturalWidth, maxArea / img.naturalHeight);
+        const w = Math.round(img.naturalWidth * scale);
+        const h = Math.round(img.naturalHeight * scale);
+        const x = Math.round((size - w) / 2);
+        const y = Math.round((size - h) / 2);
+        ctx.drawImage(img, x, y, w, h);
+        return c.toDataURL("image/png");
+      }
+
+      function attachManifest(icon192, icon512) {
+        const old = document.getElementById("dynamic-pwa-manifest");
+        if (old) old.remove();
         const manifest = {
           name: "SiPoin — Sistem Catat Poin Siswa",
           short_name: "SiPoin",
           description: "Sistem Monitoring & Catat Poin Pelanggaran Siswa Realtime",
-          start_url: "./",
+          start_url: window.location.href.split("?")[0],
           display: "standalone",
           background_color: "#F6F8FC",
           theme_color: "#312E81",
           icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
           ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestLink = document.createElement("link");
-        manifestLink.rel = "manifest";
-        manifestLink.href = URL.createObjectURL(blob);
-        document.head.appendChild(manifestLink);
-      } catch (e) {}
+        const link = document.createElement("link");
+        link.id = "dynamic-pwa-manifest";
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      }
+
+      window.applySchoolLogoBadge = function () {
+        if (!window.__SCHOOL_LOGO_URL__) return;
+        document.querySelectorAll("[data-school-logo-slot]").forEach((el) => {
+          el.innerHTML = `<img src="${window.__SCHOOL_LOGO_URL__}" alt="Logo Sekolah" class="w-full h-full object-contain rounded-xl bg-white p-1" />`;
+        });
+      };
+
+      const testImg = new Image();
+      testImg.onload = function () {
+        try {
+          const directUrl = new URL("./logo.png", window.location.href).href;
+          window.__SCHOOL_LOGO_URL__ = directUrl;
+          const fav = document.getElementById("app-favicon");
+          const apple = document.getElementById("app-apple-icon");
+          if (fav) fav.href = directUrl;
+          const png192 = normalizeImageToPng(testImg, 192);
+          const png512 = normalizeImageToPng(testImg, 512);
+          if (apple) apple.href = png512;
+          attachManifest(png192, png512);
+          window.applySchoolLogoBadge();
+        } catch (e) {}
+      };
+      testImg.onerror = function () {
+        try {
+          const fallbackPng = createFallbackPng();
+          const fav = document.getElementById("app-favicon");
+          const apple = document.getElementById("app-apple-icon");
+          if (fav) fav.href = fallbackPng;
+          if (apple) apple.href = fallbackPng;
+          attachManifest(fallbackPng, fallbackPng);
+        } catch (e) {}
+      };
+      testImg.src = "./logo.png?v=" + Date.now();
     })();
   </script>
 
@@ -347,7 +424,7 @@
 
   <!-- ==================== GLOBAL LOADING OVERLAY ==================== -->
   <div id="loading-screen" class="fixed inset-0 z-[100] bg-slate-50/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-16 h-16 rounded-2xl btn-primary flex items-center justify-center mb-4 animate-pulse">
+    <div data-school-logo-slot class="w-16 h-16 rounded-2xl btn-primary flex items-center justify-center mb-4 animate-pulse overflow-hidden">
       <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
     </div>
     <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">SiPoin</h1>
@@ -371,7 +448,7 @@
       </svg>
 
       <div class="relative z-10 flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg">
+        <div data-school-logo-slot class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg overflow-hidden">
           <i data-lucide="shield-check" class="w-6 h-6 text-indigo-200"></i>
         </div>
         <div>
@@ -420,7 +497,7 @@
     <div class="flex-1 flex flex-col justify-center items-center p-5 sm:p-8 lg:p-12">
       <!-- Mobile Compact Hero Header -->
       <div class="lg:hidden text-center mb-6">
-        <div class="w-16 h-16 mx-auto rounded-2xl btn-primary flex items-center justify-center mb-3.5">
+        <div data-school-logo-slot class="w-16 h-16 mx-auto rounded-2xl btn-primary flex items-center justify-center mb-3.5 overflow-hidden">
           <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">SiPoin</h1>
@@ -482,7 +559,7 @@
     <!-- DESKTOP SIDEBAR (ADMIN ONLY) -->
     <aside id="admin-sidebar" class="hidden lg:flex lg:flex-col w-[264px] shrink-0 bg-slate-900 text-slate-100 min-h-screen sticky top-0 h-screen border-r border-slate-800 shadow-xl z-30">
       <div class="p-5 flex items-center gap-3.5 border-b border-slate-800/90">
-        <div class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center shrink-0">
+        <div data-school-logo-slot class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center shrink-0 overflow-hidden">
           <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
@@ -514,7 +591,7 @@
       <header id="top-header" class="sticky top-0 z-30 backdrop-blur-xl border-b transition-colors">
         <div class="max-w-7xl mx-auto px-4 lg:px-6 h-[68px] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="header-logo-box" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+            <div id="header-logo-box" data-school-logo-slot class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
@@ -1577,7 +1654,6 @@
     const CUSTOM_FB_CFG_KEY = "sipoin_custom_firebase_cfg";
 
     function resolveFirebaseConfig() {
-      // 1. Cek jika dikirim otomatis lewat link (?cfg=...) untuk HP guru
       try {
         const url = new URL(window.location.href);
         const cfgParam = url.searchParams.get("cfg");
@@ -1594,17 +1670,14 @@
         console.warn("Gagal membaca parameter cfg:", e);
       }
 
-      // 2. Cek environment bawaan
       if (typeof __firebase_config !== "undefined" && __firebase_config) {
         try { return JSON.parse(__firebase_config); } catch {}
       }
 
-      // 3. Cek konfigurasi manual di file index.html
       if (MANUAL_FIREBASE_CONFIG && typeof MANUAL_FIREBASE_CONFIG === "object" && MANUAL_FIREBASE_CONFIG.apiKey) {
         return MANUAL_FIREBASE_CONFIG;
       }
 
-      // 4. Cek penyimpanan browser perangkat ini
       try {
         const saved = localStorage.getItem(CUSTOM_FB_CFG_KEY);
         if (saved) {
@@ -1648,6 +1721,7 @@
     // ==================== 3. HELPERS ====================
     function refreshIcons() {
       if (window.lucide) window.lucide.createIcons();
+      if (window.applySchoolLogoBadge) window.applySchoolLogoBadge();
     }
 
     function escapeHtml(str) {
@@ -2479,7 +2553,7 @@
       if (isAdmin) {
         sidebar.className = "hidden lg:flex lg:flex-col w-[264px] shrink-0 bg-slate-900 text-slate-100 min-h-screen sticky top-0 h-screen border-r border-slate-800 shadow-xl z-30";
         header.className = "sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 text-slate-900 transition-colors";
-        logoBox.className = "w-10 h-10 rounded-xl btn-primary text-white flex items-center justify-center shrink-0";
+        logoBox.className = "w-10 h-10 rounded-xl btn-primary text-white flex items-center justify-center shrink-0 overflow-hidden";
         rolePill.textContent = "ADMIN";
         rolePill.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-indigo-100 text-indigo-700";
         guruNav.className = "hidden";
@@ -2487,7 +2561,7 @@
       } else {
         sidebar.className = "hidden";
         header.className = "sticky top-0 z-30 hero-guru border-b border-white/15 text-white shadow-md transition-colors";
-        logoBox.className = "w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shrink-0";
+        logoBox.className = "w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shrink-0 overflow-hidden";
         rolePill.textContent = "GURU";
         rolePill.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-white/20 text-white border border-white/25";
         guruNav.className = "hidden lg:flex items-center gap-1.5 bg-white/15 backdrop-blur-md p-1.5 rounded-2xl border border-white/20";
@@ -3139,7 +3213,6 @@
           showToast(`Tersimpan di Mode Lokal (${studentObj.nama} +${addPts} poin). Cek status Cloud Sync jika belum muncul di perangkat lain.`, "info");
         }
 
-        // Reset form cleanly (Nama Guru dikosongkan kembali)
         state.selectedStudent = null;
         state.selectedViolation = null;
         state.photoBase64 = "";
