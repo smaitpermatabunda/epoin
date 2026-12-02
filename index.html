@@ -1064,7 +1064,13 @@
         <div class="space-y-2">
           <h4 class="font-extrabold text-slate-900">Mengapa Data dari HP Lain Belum Muncul di Laptop?</h4>
           <ul class="list-disc pl-5 space-y-1.5 text-slate-600 leading-relaxed">
-            <li><b>1. Konfigurasi Firebase belum ditempel di file <code>index.html</code>:</b> Jika <code>MANUAL_FIREBASE_CONFIG</code> masih <code>null</code>, setiap HP &amp; laptop menyimpan data secara terpisah di memori browser masing-masing (<code>Mode Lokal</code>).</li>
+            <li><b>1. Konfigurasi Firebase belum ditempel di file <code>index.html</code>:</b> Jika <code>MANUAL_FIREBASE_CONFIG</code> masih <code>{apiKey: "AIzaSyAGi6pItdjywZddLXzQZyWm4mYzTZc6ySk",
+  authDomain: "sipoin-pb.firebaseapp.com",
+  projectId: "sipoin-pb",
+  storageBucket: "sipoin-pb.firebasestorage.app",
+  messagingSenderId: "855396084763",
+  appId: "1:855396084763:web:5f556c1d02bf3d4f045cbe",
+  measurementId: "G-CCLJ3WG3LS"}</code>, setiap HP &amp; laptop menyimpan data secara terpisah di memori browser masing-masing (<code>Mode Lokal</code>).</li>
             <li><b>2. Pastikan membuka link publik yang sama (<code>https://...</code>):</b> Jangan membuka file <code>file:///.../index.html</code> di laptop sementara HP membuka link online.</li>
             <li><b>3. Pengaturan di Firebase Console:</b> Pastikan <b>Authentication → Sign-in method → Anonymous</b> sudah di-<i>Enable</i>, dan <b>Firestore Database → Rules</b> sudah di-<i>Publish</i>.</li>
           </ul>
