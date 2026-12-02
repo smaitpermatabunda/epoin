@@ -3,7 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#312E81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SiPoin" />
+  <meta name="application-name" content="SiPoin" />
+  <meta name="description" content="SiPoin — Sistem Monitoring & Catat Poin Pelanggaran Siswa Realtime" />
   <title>SiPoin — Sistem Monitoring & Catat Poin Pelanggaran Siswa</title>
+
+  <!-- Dynamic App Icon & PWA Manifest for Add to Home Screen -->
+  <script>
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#312E81"/>
+              <stop offset="100%" stop-color="#4F46E5"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="url(#g)"/>
+          <path d="M256 96l128 54v102c0 88-54.6 168.4-128 196-73.4-27.6-128-108-128-196V150l128-54z" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linejoin="round"/>
+          <path d="M206 258l34 34 68-72" fill="none" stroke="#34D399" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+        const linkIcon = document.createElement("link");
+        linkIcon.rel = "icon";
+        linkIcon.type = "image/svg+xml";
+        linkIcon.href = iconUrl;
+        document.head.appendChild(linkIcon);
+
+        const appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = iconUrl;
+        document.head.appendChild(appleIcon);
+
+        const manifest = {
+          name: "SiPoin — Sistem Catat Poin Siswa",
+          short_name: "SiPoin",
+          description: "Sistem Monitoring & Catat Poin Pelanggaran Siswa Realtime",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#F6F8FC",
+          theme_color: "#312E81",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -325,12 +381,11 @@
       </div>
 
       <div class="relative z-10 max-w-lg space-y-6">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-100">
+        <div id="login-hero-status-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-100">
           <span class="relative flex h-2.5 w-2.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
           </span>
-          Realtime Cloud Sync Aktif
+          Memeriksa Koneksi Cloud...
         </div>
 
         <h2 class="text-4xl font-extrabold leading-tight tracking-tight text-white">
@@ -375,10 +430,13 @@
       <div class="w-full max-w-md ui-card rounded-3xl overflow-hidden">
         <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-500"></div>
         <div class="p-6 sm:p-8">
-          <div class="mb-6">
+          <div class="mb-5">
             <h2 class="text-2xl font-extrabold text-slate-900">Masuk ke Aplikasi</h2>
             <p class="text-sm text-slate-500 mt-1">Gunakan akun Guru atau Admin sekolah Anda.</p>
           </div>
+
+          <!-- Cloud Sync Status Banner on Login -->
+          <div id="login-cloud-banner" class="mb-4"></div>
 
           <form id="login-form" class="space-y-4">
             <div>
@@ -436,13 +494,13 @@
       <nav id="admin-sidebar-nav" class="flex-1 p-3.5 space-y-1.5 overflow-y-auto"></nav>
 
       <div class="p-4 border-t border-slate-800/90 space-y-2.5">
-        <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs">
-          <span class="relative flex h-2 w-2 shrink-0">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+        <button id="sidebar-sync-btn" type="button" onclick="window.openCloudSetupModal()"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-xs text-left transition">
+          <span id="sidebar-sync-dot" class="relative flex h-2 w-2 shrink-0">
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
           </span>
-          <span class="font-semibold text-slate-200 truncate">Cloud Realtime Aktif</span>
-        </div>
+          <span id="sidebar-sync-text" class="font-semibold text-slate-200 truncate">Cek Status Cloud</span>
+        </button>
         <button onclick="window.confirmLogout()" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-sm font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun
         </button>
@@ -472,14 +530,14 @@
           <nav id="guru-desktop-nav" class="hidden items-center gap-1.5 bg-white/15 backdrop-blur-md p-1.5 rounded-2xl border border-white/20"></nav>
 
           <!-- Right Status & Logout -->
-          <div class="flex items-center gap-2.5 shrink-0">
-            <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full">
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="header-sync-pill" type="button" onclick="window.openCloudSetupModal()"
+              class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full transition cursor-pointer">
               <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
               </span>
-              Realtime
-            </span>
+              <span>Mode Lokal</span>
+            </button>
             <button id="header-logout-btn" onclick="window.confirmLogout()" title="Keluar"
               class="p-2.5 rounded-xl transition active:scale-95">
               <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -490,6 +548,25 @@
 
       <!-- MAIN WORKSPACE CONTENT -->
       <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-5 lg:p-6 safe-pb space-y-5">
+
+        <!-- Local Mode Warning Banner (Shown automatically when Cloud Sync is not connected yet) -->
+        <div id="local-mode-alert" class="hidden p-4 rounded-2xl bg-amber-50/95 border border-amber-300/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="wifi-off" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold">Perhatian: Aplikasi Masih Berjalan di Mode Lokal (Belum Sinkron Antar Perangkat)</div>
+              <p id="local-mode-reason" class="text-xs text-amber-800 mt-0.5 leading-relaxed">
+                Data yang dicatat saat ini hanya tersimpan di browser perangkat ini dan belum masuk ke HP/laptop lain.
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="window.openCloudSetupModal()"
+            class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 self-start sm:self-center transition">
+            Cara Aktifkan Sync
+          </button>
+        </div>
 
         <!-- ==================== SECTION 1: ADMIN DASHBOARD ==================== -->
         <section id="sec-dashboard" class="hidden space-y-5 animate-in">
@@ -570,13 +647,16 @@
             <div class="ui-card p-5 rounded-2xl flex flex-col justify-between space-y-4">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i> Kelola Excel &amp; Database
+                  <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600"></i> Kelola Excel &amp; Cloud Sync
                 </h3>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
-                  Ekspor seluruh data ke format 4 sheet persis <b class="text-slate-700">db_poin.xlsx</b> atau impor ulang dari file Excel Anda.
+                  Ekspor data ke Excel 4 sheet, impor ulang database, atau cek koneksi Firebase Cloud Sync antar perangkat.
                 </p>
               </div>
               <div class="space-y-2.5">
+                <button onclick="window.openCloudSetupModal()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="cloud" class="w-4 h-4"></i> Status &amp; Setup Cloud Sync
+                </button>
                 <button onclick="window.exportExcel4Sheets()" class="w-full py-2.5 px-4 rounded-xl btn-primary text-sm font-bold flex items-center justify-center gap-2">
                   <i data-lucide="download" class="w-4 h-4"></i> Export Excel (4 Sheet)
                 </button>
@@ -608,7 +688,7 @@
               </div>
 
               <form id="form-catat" class="space-y-3.5">
-                <!-- 1. Nama Siswa (Picker Button - Tanpa Daftar Nama Kelas) -->
+                <!-- 1. Nama Siswa -->
                 <div>
                   <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">1. Nama Siswa <span class="text-rose-500">*</span></label>
                   <button type="button" onclick="window.openPickerModal('siswa')"
@@ -637,7 +717,7 @@
                   </div>
                 </div>
 
-                <!-- 4. Jenis Pelanggaran (Picker Button) -->
+                <!-- 4. Jenis Pelanggaran -->
                 <div>
                   <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">4. Jenis Pelanggaran <span class="text-rose-500">*</span></label>
                   <button type="button" onclick="window.openPickerModal('pelanggaran')"
@@ -650,7 +730,7 @@
                   </button>
                 </div>
 
-                <!-- 5. Klasifikasi & Point (Otomatis) -->
+                <!-- 5. Klasifikasi & Point -->
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">5a. Klasifikasi</label>
@@ -702,7 +782,7 @@
                     class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900" />
                 </div>
 
-                <!-- 8. Nama Guru yang Mencatat (WAJIB KOSONG DEFAULT) -->
+                <!-- 8. Nama Guru yang Mencatat -->
                 <div>
                   <label for="catat-guru" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">8. Nama Guru yang Mencatat <span class="text-rose-500">*</span></label>
                   <input id="catat-guru" type="text" required autocomplete="off" placeholder="Ketik nama lengkap guru pencatat..."
@@ -737,7 +817,7 @@
               </form>
             </div>
 
-            <!-- Right Live Status Panel (Desktop 2-Column Workspace) -->
+            <!-- Right Live Status Panel -->
             <div class="lg:col-span-5 space-y-4">
               <div class="ui-card p-5 rounded-2xl">
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
@@ -960,6 +1040,66 @@
 
   <!-- ==================== MODALS ==================== -->
 
+  <!-- Cloud Sync Diagnostics & Quick Setup Modal -->
+  <div id="modal-cloud-setup" class="hidden fixed inset-0 z-[75] bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="window.closeModal('modal-cloud-setup')">
+    <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl animate-in" onclick="event.stopPropagation()">
+      <div class="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold leading-tight">Status &amp; Setup Cloud Sync (Antar HP &amp; Laptop)</h3>
+            <p class="text-xs text-slate-300">Diagnostik sinkronisasi database realtime</p>
+          </div>
+        </div>
+        <button onclick="window.closeModal('modal-cloud-setup')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="cloud-diag-box" class="p-3.5 rounded-2xl border"></div>
+
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-900">Mengapa Data dari HP Lain Belum Muncul di Laptop?</h4>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-600 leading-relaxed">
+            <li><b>1. Konfigurasi Firebase belum ditempel di file <code>index.html</code>:</b> Jika <code>MANUAL_FIREBASE_CONFIG</code> masih <code>null</code>, setiap HP &amp; laptop menyimpan data secara terpisah di memori browser masing-masing (<code>Mode Lokal</code>).</li>
+            <li><b>2. Pastikan membuka link publik yang sama (<code>https://...</code>):</b> Jangan membuka file <code>file:///.../index.html</code> di laptop sementara HP membuka link online.</li>
+            <li><b>3. Pengaturan di Firebase Console:</b> Pastikan <b>Authentication → Sign-in method → Anonymous</b> sudah di-<i>Enable</i>, dan <b>Firestore Database → Rules</b> sudah di-<i>Publish</i>.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <label for="cloud-paste-cfg" class="block text-xs font-extrabold text-slate-800">
+            Uji &amp; Pasang <code>firebaseConfig</code> Cepat (Tempel dari Firebase Console):
+          </label>
+          <textarea id="cloud-paste-cfg" rows="5" placeholder='Tempel kode firebaseConfig Anda di sini, contoh:
+{
+  apiKey: "AIzaSy...",
+  authDomain: "sipoin-xxx.firebaseapp.com",
+  projectId: "sipoin-xxx",
+  ...
+}'
+            class="w-full p-3 font-mono text-xs bg-white border border-slate-200 rounded-xl text-slate-800"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="window.applyPastedFirebaseConfig()"
+              class="px-4 py-2 rounded-xl btn-primary text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Simpan &amp; Hubungkan Perangkat Ini
+            </button>
+            <button type="button" onclick="window.copyManualConfigSnippet()"
+              class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i> Salin Kode untuk index.html
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            <b>Penting:</b> Setelah menyalin kode di atas, ganti baris <code>const MANUAL_FIREBASE_CONFIG = null;</code> di dalam file <code>index.html</code> lalu upload ulang ke Netlify/Vercel agar <b>semua HP guru otomatis terhubung</b>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Searchable Picker Bottom-Sheet / Modal -->
   <div id="modal-picker" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="window.closeModal('modal-picker')">
     <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl animate-in" onclick="event.stopPropagation()">
@@ -981,7 +1121,7 @@
     </div>
   </div>
 
-  <!-- Detail Siswa Modal (Dengan Tombol Unduh PDF & Notif WA) -->
+  <!-- Detail Siswa Modal -->
   <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="window.closeModal('modal-detail')">
     <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl animate-in" onclick="event.stopPropagation()">
       <div id="detail-header" class="p-4 sm:p-5 border-b flex items-start justify-between gap-3">
@@ -1104,6 +1244,10 @@
     import {
       getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 0. KONFIGURASI FIREBASE UNTUK PUBLISH PUBLIK ====================
+    // Tempelkan objek firebaseConfig dari Firebase Console menggantikan 'null' di bawah ini sebelum upload ke Netlify/Vercel:
+    const MANUAL_FIREBASE_CONFIG = null;
 
     // ==================== 1. EXACT DATABASE FROM db_poin.xlsx ====================
     const DEFAULT_USERS = [
@@ -1426,9 +1570,27 @@
 
     // ==================== 2. STATE & FIREBASE CONFIG ====================
     const appId = typeof __app_id !== "undefined" ? __app_id : "sipoin-cloud-app";
-    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
     const LOCAL_STORAGE_KEY = "sipoin_local_db_v2";
+    const CUSTOM_FB_CFG_KEY = "sipoin_custom_firebase_cfg";
 
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch {}
+      }
+      if (MANUAL_FIREBASE_CONFIG && typeof MANUAL_FIREBASE_CONFIG === "object" && MANUAL_FIREBASE_CONFIG.apiKey) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem(CUSTOM_FB_CFG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch {}
+      return null;
+    }
+
+    let firebaseConfig = resolveFirebaseConfig();
     let app = null;
     let auth = null;
     let db = null;
@@ -1451,6 +1613,8 @@
       pickerFilter: "",
       confirmAction: null,
       activeNotifStudentId: null,
+      cloudConnected: false,
+      cloudReason: "Konfigurasi Firebase (MANUAL_FIREBASE_CONFIG) belum diisi.",
     };
 
     const pubCol = (name) => collection(db, "artifacts", appId, "public", "data", name);
@@ -1495,7 +1659,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["modal-picker", "modal-detail", "modal-notif-ortu", "modal-photo", "modal-crud", "modal-confirm"].forEach((id) =>
+        ["modal-picker", "modal-detail", "modal-notif-ortu", "modal-photo", "modal-crud", "modal-confirm", "modal-cloud-setup"].forEach((id) =>
           window.closeModal(id)
         );
       }
@@ -1519,6 +1683,171 @@
         const fn = state.confirmAction;
         state.confirmAction = null;
         fn();
+      }
+    };
+
+    // ==================== CLOUD STATUS UI & DIAGNOSTICS ====================
+    function updateCloudStatusUI() {
+      const connected = state.cloudConnected;
+      const isGuru = state.currentUser && state.currentUser.role !== "admin";
+
+      // 1. Login Left Panel Badge
+      const heroBadge = document.getElementById("login-hero-status-badge");
+      if (heroBadge) {
+        if (connected) {
+          heroBadge.innerHTML = `
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+            </span>
+            Cloud Realtime Terhubung`;
+        } else {
+          heroBadge.innerHTML = `
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
+            </span>
+            Mode Lokal (Perangkat Ini Saja)`;
+        }
+      }
+
+      // 2. Login Form Banner
+      const loginBanner = document.getElementById("login-cloud-banner");
+      if (loginBanner) {
+        if (connected) {
+          loginBanner.innerHTML = `
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2">
+              <span class="font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sinkronisasi Cloud Realtime Aktif</span>
+              <button type="button" onclick="window.openCloudSetupModal()" class="underline font-bold text-emerald-700">Info</button>
+            </div>`;
+        } else {
+          loginBanner.innerHTML = `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
+              <span class="font-semibold"><b>Mode Lokal:</b> Belum terhubung ke Cloud Sync.</span>
+              <button type="button" onclick="window.openCloudSetupModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold shrink-0">Setup Sync</button>
+            </div>`;
+        }
+      }
+
+      // 3. Top Header Pill
+      const syncPill = document.getElementById("header-sync-pill");
+      if (syncPill) {
+        if (connected) {
+          syncPill.className = isGuru
+            ? "inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/15 text-white border border-white/25 cursor-pointer"
+            : "inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 cursor-pointer";
+          syncPill.innerHTML = `
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>Cloud Sync</span>`;
+        } else {
+          syncPill.className =
+            "inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer";
+          syncPill.innerHTML = `
+            <span class="relative flex h-2 w-2">
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+            </span>
+            <span>Mode Lokal</span>`;
+        }
+      }
+
+      // 4. Sidebar Status Button
+      const sideDot = document.getElementById("sidebar-sync-dot");
+      const sideText = document.getElementById("sidebar-sync-text");
+      if (sideDot && sideText) {
+        if (connected) {
+          sideDot.innerHTML = `<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>`;
+          sideText.textContent = "Cloud Realtime Aktif";
+        } else {
+          sideDot.innerHTML = `<span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>`;
+          sideText.textContent = "Mode Lokal (Klik Setup)";
+        }
+      }
+
+      // 5. In-App Alert Banner
+      const localAlert = document.getElementById("local-mode-alert");
+      const localReason = document.getElementById("local-mode-reason");
+      if (localAlert && localReason) {
+        if (connected) {
+          localAlert.classList.add("hidden");
+        } else {
+          localAlert.classList.remove("hidden");
+          localReason.textContent = `Penyebab: ${state.cloudReason} Data hanya tersimpan di perangkat ini sampai Cloud Sync diaktifkan.`;
+        }
+      }
+    }
+
+    function parseFirebaseConfigInput(raw) {
+      let txt = String(raw || "").trim();
+      if (!txt) return null;
+      // Strip "const firebaseConfig =" or "MANUAL_FIREBASE_CONFIG =" and trailing semicolon
+      txt = txt.replace(/^(const|let|var)\s+[a-zA-Z0-9_]+\s*=\s*/, "").replace(/;\s*$/, "").trim();
+      // Try direct JSON first
+      try {
+        const obj = JSON.parse(txt);
+        if (obj && obj.apiKey && obj.projectId) return obj;
+      } catch {}
+      // Convert JS object literal keys (apiKey: "...") into valid JSON ("apiKey": "...")
+      try {
+        const jsonified = txt
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, "}");
+        const obj = JSON.parse(jsonified);
+        if (obj && obj.apiKey && obj.projectId) return obj;
+      } catch {}
+      return null;
+    }
+
+    window.openCloudSetupModal = () => {
+      const diagBox = document.getElementById("cloud-diag-box");
+      if (state.cloudConnected) {
+        diagBox.className = "p-3.5 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900";
+        diagBox.innerHTML = `
+          <div class="font-extrabold text-sm flex items-center gap-2 text-emerald-800">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Terhubung ke Firebase Cloud Realtime
+          </div>
+          <p class="text-xs mt-1">Project ID: <b>${escapeHtml(firebaseConfig?.projectId || "-")}</b> • Semua HP &amp; laptop yang membuka link ini otomatis berbagi data yang sama secara realtime.</p>`;
+      } else {
+        diagBox.className = "p-3.5 rounded-2xl border bg-amber-50 border-amber-300 text-amber-950";
+        diagBox.innerHTML = `
+          <div class="font-extrabold text-sm flex items-center gap-2 text-amber-800">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i> Belum Terhubung (Berjalan di Mode Lokal)
+          </div>
+          <p class="text-xs mt-1"><b>Diagnosis:</b> ${escapeHtml(state.cloudReason)}</p>`;
+      }
+
+      if (firebaseConfig) {
+        document.getElementById("cloud-paste-cfg").value = JSON.stringify(firebaseConfig, null, 2);
+      }
+      document.getElementById("modal-cloud-setup").classList.remove("hidden");
+      refreshIcons();
+    };
+
+    window.applyPastedFirebaseConfig = () => {
+      const raw = document.getElementById("cloud-paste-cfg").value;
+      const parsed = parseFirebaseConfigInput(raw);
+      if (!parsed) {
+        return showToast("Format firebaseConfig tidak valid. Pastikan berisi apiKey & projectId.", "error");
+      }
+      localStorage.setItem(CUSTOM_FB_CFG_KEY, JSON.stringify(parsed));
+      showToast("Konfigurasi disimpan! Memuat ulang koneksi cloud...", "info");
+      setTimeout(() => window.location.reload(), 700);
+    };
+
+    window.copyManualConfigSnippet = async () => {
+      const raw = document.getElementById("cloud-paste-cfg").value;
+      const parsed = parseFirebaseConfigInput(raw) || firebaseConfig;
+      if (!parsed) {
+        return showToast("Tempelkan dulu kode firebaseConfig di kotak di atas.", "error");
+      }
+      const snippet = `const MANUAL_FIREBASE_CONFIG = ${JSON.stringify(parsed, null, 2)};`;
+      try {
+        await navigator.clipboard.writeText(snippet);
+        showToast("Kode MANUAL_FIREBASE_CONFIG berhasil disalin!");
+      } catch {
+        showToast("Gagal menyalin otomatis, silakan salin manual dari kotak teks.", "info");
       }
     };
 
@@ -1628,7 +1957,7 @@
       if (idx === -1) return;
       const updated = { ...state.students[idx], ...patch };
       state.students[idx] = updated;
-      if (fbUser && db) {
+      if (fbUser && db && state.cloudConnected) {
         await setDoc(pubDoc("qpoin_v2_students", studentId), updated, { merge: true });
       } else {
         saveLocalFallback();
@@ -1655,7 +1984,6 @@
           .filter((r) => r.ID_Siswa === s.id)
           .sort((a, b) => (a.Waktu_input || a.Tanggal || "").localeCompare(b.Waktu_input || b.Tanggal || ""));
 
-        // Header Banner
         pdf.setFillColor(49, 46, 129);
         pdf.rect(0, 0, pageW, 28, "F");
         pdf.setTextColor(255, 255, 255);
@@ -1666,7 +1994,6 @@
         pdf.setFontSize(9.5);
         pdf.text("Sistem Monitoring & Pencatatan Kedisiplinan Siswa", 14, 20.5);
 
-        // Identitas Siswa
         pdf.setTextColor(15, 23, 42);
         pdf.setFontSize(11);
         let y = 38;
@@ -1699,7 +2026,6 @@
         pdf.setLineWidth(0.4);
         pdf.line(14, y, pageW - 14, y);
 
-        // Tabel: No | Tanggal Pelanggaran | Jenis Pelanggaran | Poin | Guru yang Mencatat
         const tableRows = logs.length
           ? logs.map((r, i) => [
               String(i + 1),
@@ -1744,20 +2070,8 @@
             },
           });
           tableEndY = pdf.lastAutoTable?.finalY || tableEndY;
-        } else {
-          let curY = y + 10;
-          pdf.setFont("helvetica", "bold");
-          pdf.setFontSize(9.5);
-          pdf.text("No | Tanggal | Jenis Pelanggaran | Poin | Guru", 14, curY);
-          pdf.setFont("helvetica", "normal");
-          tableRows.forEach((row) => {
-            curY += 6.5;
-            pdf.text(`${row[0]}. [${row[1]}] ${row[2]} (${row[3]} poin) - ${row[4]}`, 14, curY, { maxWidth: pageW - 28 });
-          });
-          tableEndY = curY + 4;
         }
 
-        // Bagian Bawah: Jumlah Total Poin
         let finalY = tableEndY + 8;
         if (finalY > pdf.internal.pageSize.getHeight() - 36) {
           pdf.addPage();
@@ -2007,17 +2321,32 @@
       }
     }
 
+    function handleListenerError(err) {
+      console.error("Firestore listener error:", err);
+      state.cloudConnected = false;
+      if (err?.code === "permission-denied") {
+        state.cloudReason = "Akses Firestore ditolak (permission-denied). Pastikan Firestore Rules sudah di-Publish di Firebase Console.";
+      } else {
+        state.cloudReason = `Koneksi Firestore terputus (${err?.code || err?.message || "error"}).`;
+      }
+      updateCloudStatusUI();
+    }
+
     function startListeners() {
       if (!fbUser || !db) return;
 
       onSnapshot(pubCol("qpoin_v2_users"), (snap) => {
+        state.cloudConnected = true;
+        updateCloudStatusUI();
         if (!snap.empty) {
           state.users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           renderDbUsers();
         }
-      }, (err) => console.error("Users listener:", err));
+      }, handleListenerError);
 
       onSnapshot(pubCol("qpoin_v2_students"), (snap) => {
+        state.cloudConnected = true;
+        updateCloudStatusUI();
         if (!snap.empty) {
           state.students = snap.docs
             .map((d) => ({ id: d.id, ...d.data() }))
@@ -2025,7 +2354,7 @@
           populateKelasSelect();
           renderAll();
         }
-      }, (err) => console.error("Students listener:", err));
+      }, handleListenerError);
 
       onSnapshot(pubCol("qpoin_v2_violations"), (snap) => {
         if (!snap.empty) {
@@ -2034,15 +2363,17 @@
             .sort((a, b) => (a.id || "").localeCompare(b.id || ""));
           renderDbViolations();
         }
-      }, (err) => console.error("Violations listener:", err));
+      }, handleListenerError);
 
       onSnapshot(pubCol("qpoin_v2_records"), (snap) => {
+        state.cloudConnected = true;
+        updateCloudStatusUI();
         state.records = snap.docs
           .map((d) => ({ docId: d.id, ...d.data() }))
           .sort((a, b) => (b.Waktu_input || "").localeCompare(a.Waktu_input || ""));
         renderAll();
         updateCatatCalculation();
-      }, (err) => console.error("Records listener:", err));
+      }, handleListenerError);
     }
 
     window.confirmResetDatabase = () => {
@@ -2107,7 +2438,6 @@
       const logoBox = document.getElementById("header-logo-box");
       const rolePill = document.getElementById("header-role-pill");
       const guruNav = document.getElementById("guru-desktop-nav");
-      const syncPill = document.getElementById("header-sync-pill");
       const logoutBtn = document.getElementById("header-logout-btn");
 
       if (isAdmin) {
@@ -2117,7 +2447,6 @@
         rolePill.textContent = "ADMIN";
         rolePill.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-indigo-100 text-indigo-700";
         guruNav.className = "hidden";
-        syncPill.className = "hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80";
         logoutBtn.className = "p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition active:scale-95";
       } else {
         sidebar.className = "hidden";
@@ -2126,10 +2455,10 @@
         rolePill.textContent = "GURU";
         rolePill.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wide bg-white/20 text-white border border-white/25";
         guruNav.className = "hidden lg:flex items-center gap-1.5 bg-white/15 backdrop-blur-md p-1.5 rounded-2xl border border-white/20";
-        syncPill.className = "hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/15 text-white border border-white/20";
         logoutBtn.className = "p-2.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white transition active:scale-95";
       }
 
+      updateCloudStatusUI();
       buildNavigation(isAdmin);
       document.getElementById("catat-waktu").value = getNowLocalInput();
       document.getElementById("catat-guru").value = "";
@@ -2444,7 +2773,6 @@
 
     function renderPickerFilters() {
       const wrap = document.getElementById("picker-filter-wrap");
-      // Nama-nama kelas dihilangkan dari picker siswa sesuai permintaan
       if (state.pickerMode === "siswa") {
         wrap.classList.add("hidden");
         wrap.innerHTML = "";
@@ -2765,15 +3093,15 @@
           Jumlah_point: newTotalPts,
         };
 
-        if (fbUser && db) {
+        if (fbUser && db && state.cloudConnected) {
           await addDoc(pubCol("qpoin_v2_records"), payload);
+          showToast(`Pelanggaran ${studentObj.nama} (+${addPts} poin) tersinkron ke Cloud!`);
         } else {
           state.records.unshift({ docId: idCatatan, ...payload });
           saveLocalFallback();
           renderAll();
+          showToast(`Tersimpan di Mode Lokal (${studentObj.nama} +${addPts} poin). Aktifkan Cloud Sync agar muncul di perangkat lain.`, "info");
         }
-
-        showToast(`Pelanggaran ${studentObj.nama} (+${addPts} poin) berhasil dicatat!`);
 
         // Reset form cleanly (Nama Guru dikosongkan kembali)
         state.selectedStudent = null;
@@ -2795,7 +3123,6 @@
         updateCatatCalculation();
         renderLiveStudentCard();
 
-        // Kirim / Tampilkan Notifikasi WhatsApp ke Orang Tua
         if (sendNotif) {
           const autoSent = await tryAutoSendWaGateway(studentObj, payload);
           if (autoSent) {
@@ -3076,7 +3403,7 @@
     window.confirmDeleteRecord = (docId) => {
       showConfirm("Hapus Catatan Pelanggaran", "Catatan ini akan dihapus permanen dan total poin siswa otomatis berkurang.", async () => {
         try {
-          if (fbUser && db) {
+          if (fbUser && db && state.cloudConnected) {
             await deleteDoc(pubDoc("qpoin_v2_records", docId));
           } else {
             state.records = state.records.filter((r) => r.docId !== docId);
@@ -3243,7 +3570,7 @@
             poinAwal: Number(document.getElementById("crud-s-poin").value) || 0,
             noOrtu: document.getElementById("crud-s-wa").value.trim(),
           };
-          if (fbUser && db) {
+          if (fbUser && db && state.cloudConnected) {
             await setDoc(pubDoc("qpoin_v2_students", id), payload);
           } else {
             const idx = state.students.findIndex((x) => x.id === id);
@@ -3289,7 +3616,7 @@
             klasifikasi: document.getElementById("crud-p-klas").value,
             poin: Number(document.getElementById("crud-p-poin").value) || 1,
           };
-          if (fbUser && db) {
+          if (fbUser && db && state.cloudConnected) {
             await setDoc(pubDoc("qpoin_v2_violations", id), payload);
           } else {
             const idx = state.violations.findIndex((x) => x.id === id);
@@ -3331,7 +3658,7 @@
             password: document.getElementById("crud-u-pass").value.trim(),
             role: document.getElementById("crud-u-role").value,
           };
-          if (fbUser && db) {
+          if (fbUser && db && state.cloudConnected) {
             await setDoc(pubDoc("qpoin_v2_users", id), payload);
           } else {
             const idx = state.users.findIndex((x) => x.id === id);
@@ -3356,7 +3683,7 @@
           pelanggaran: "qpoin_v2_violations",
           user: "qpoin_v2_users",
         };
-        if (fbUser && db) {
+        if (fbUser && db && state.cloudConnected) {
           await deleteDoc(pubDoc(colMap[type], id));
         } else {
           if (type === "siswa") state.students = state.students.filter((x) => x.id !== id);
@@ -3449,7 +3776,7 @@
                 poinAwal: Number(r["Jumlah Point"]) || 0,
                 noOrtu: String(r.No_WA_Ortu || "").trim(),
               }));
-            if (fbUser && db) await batchWriteCollection("qpoin_v2_students", mapped);
+            if (fbUser && db && state.cloudConnected) await batchWriteCollection("qpoin_v2_students", mapped);
             else state.students = mapped;
           }
         }
@@ -3465,7 +3792,7 @@
                 klasifikasi: String(r.Klasifikasi || "Ringan").trim(),
                 poin: Number(r.Poin) || 1,
               }));
-            if (fbUser && db) await batchWriteCollection("qpoin_v2_violations", mapped);
+            if (fbUser && db && state.cloudConnected) await batchWriteCollection("qpoin_v2_violations", mapped);
             else state.violations = mapped;
           }
         }
@@ -3481,12 +3808,12 @@
                 password: String(r.password).trim(),
                 role: String(r.role || "guru").trim().toLowerCase(),
               }));
-            if (fbUser && db) await batchWriteCollection("qpoin_v2_users", mapped);
+            if (fbUser && db && state.cloudConnected) await batchWriteCollection("qpoin_v2_users", mapped);
             else state.users = mapped;
           }
         }
 
-        if (!fbUser || !db) {
+        if (!fbUser || !db || !state.cloudConnected) {
           saveLocalFallback();
           populateKelasSelect();
           renderAll();
@@ -3503,7 +3830,7 @@
     // ==================== 15. INITIALIZE APP ====================
     async function boot() {
       try {
-        if (firebaseConfig) {
+        if (firebaseConfig && firebaseConfig.apiKey) {
           app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
@@ -3517,15 +3844,28 @@
           }
 
           await seedDatabaseIfNeeded(false);
+          state.cloudConnected = true;
+          state.cloudReason = "";
           startListeners();
         } else {
+          state.cloudConnected = false;
+          state.cloudReason = "Konfigurasi Firebase (MANUAL_FIREBASE_CONFIG) di file index.html masih kosong (null).";
           loadLocalFallback();
         }
       } catch (err) {
         console.warn("Firebase unavailable, using local fallback:", err);
         fbUser = null;
+        state.cloudConnected = false;
+        if (err?.code === "auth/operation-not-allowed" || err?.code === "auth/configuration-not-found") {
+          state.cloudReason = "Login Anonymous belum diaktifkan (Enable) di Firebase Console → Authentication → Sign-in method.";
+        } else if (err?.code === "permission-denied") {
+          state.cloudReason = "Firestore Rules menolak akses. Pastikan Rules di Firebase Console sudah diisi dan di-Publish.";
+        } else {
+          state.cloudReason = `Gagal terhubung ke Firebase (${err?.code || err?.message || "periksa firebaseConfig & internet"}).`;
+        }
         loadLocalFallback();
       } finally {
+        updateCloudStatusUI();
         document.getElementById("loading-screen").classList.add("hidden");
         document.getElementById("login-view").classList.remove("hidden");
         refreshIcons();
