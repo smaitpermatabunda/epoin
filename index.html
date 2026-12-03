@@ -830,7 +830,10 @@
 
                 <!-- Foto Bukti (Kamera / Galeri) -->
                 <div class="space-y-2">
-                  <label class="block text-xs sm:text-sm font-bold text-slate-700">5. Bukti Foto (Kamera / Galeri)</label>
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700">5. Bukti Foto (Kamera / Galeri)</label>
+                    <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">Auto Kompres &le; 100 KB</span>
+                  </div>
                   <div class="flex flex-wrap items-center gap-2.5">
                     <label class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition">
                       <i data-lucide="camera" class="w-4 h-4"></i>
@@ -841,8 +844,18 @@
                       Hapus Foto
                     </button>
                   </div>
-                  <div id="catat-foto-preview-wrap" class="hidden mt-2 relative w-32 h-32 rounded-2xl overflow-hidden border-2 border-indigo-200 shadow-sm">
-                    <img id="catat-foto-preview" src="" alt="Preview Bukti" class="w-full h-full object-cover" />
+                  <div id="catat-foto-preview-wrap" class="hidden mt-2 flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-indigo-200/80">
+                    <div class="relative w-24 h-24 rounded-xl overflow-hidden border border-indigo-200 shadow-sm shrink-0">
+                      <img id="catat-foto-preview" src="" alt="Preview Bukti" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="min-w-0 space-y-1 text-xs">
+                      <div class="font-extrabold text-emerald-700 flex items-center gap-1">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Foto Siap Diunggah</span>
+                      </div>
+                      <div id="catat-foto-size-info" class="text-[11px] font-semibold text-slate-600">Ukuran: -</div>
+                      <div class="text-[10px] text-slate-400">Otomatis dikompres &le; 100 KB agar hemat kuota &amp; cepat tersimpan.</div>
+                    </div>
                   </div>
                 </div>
 
@@ -1250,83 +1263,83 @@
             <i data-lucide="check-circle" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Ringkasan Import Database Excel</h3>
-            <p class="text-[11px] text-slate-500">Data otomatis disinkronkan ke Firebase Cloud</p>
-          </div>
-        </div>
-        <button type="button" onclick="document.getElementById('modal-import-summary').classList.add('hidden')" class="p-1.5 rounded-xl bg-white text-slate-500 shadow-sm">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="import-summary-body" class="p-5 overflow-y-auto space-y-3 text-xs"></div>
-      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2">
-        <button type="button" onclick="document.getElementById('modal-import-summary').classList.add('hidden'); window.switchTab('database'); window.switchDbTab('users');" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
-          Cek Tabel User
-        </button>
-        <button type="button" onclick="document.getElementById('modal-import-summary').classList.add('hidden')" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-extrabold">
-          Selesai &amp; Tutup
-        </button>
-      </div>
-    </div>
-  </div>
+    function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return "0 KB";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
 
-  <!-- 8. Modal Cloud Sync & Bagikan Link -->
-  <div id="modal-cloud-sync" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl animate-in">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="cloud" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Status Koneksi Firebase Cloud</h3>
-            <p class="text-[11px] text-slate-500">Project ID: <b id="cloud-modal-project">sipoin-pb</b></p>
-          </div>
-        </div>
-        <button type="button" onclick="document.getElementById('modal-cloud-sync').classList.add('hidden')" class="p-1.5 rounded-xl bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+    function getDataUrlByteSize(dataUrl) {
+      const base64Part = String(dataUrl || "").split(",")[1] || "";
+      const padding = (base64Part.match(/=+$/) || [""])[0].length;
+      return Math.max(0, Math.floor((base64Part.length * 3) / 4) - padding);
+    }
 
-      <div id="cloud-modal-status-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5"></div>
+    function compressImageFile(file, maxBytes = 98 * 1024) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file foto."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Format gambar tidak didukung."));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
 
-      <div class="space-y-2">
-        <button type="button" onclick="window.forceCloudResync()" class="w-full py-2.5 px-4 rounded-xl btn-primary text-xs font-extrabold flex items-center justify-center gap-2">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          <span>Sinkronkan Ulang Data Sekarang</span>
-        </button>
-        <button type="button" onclick="window.copyShareLink()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-2">
-          <i data-lucide="share-2" class="w-4 h-4"></i>
-          <span>Salin Link SiPoin untuk HP Lain</span>
-        </button>
-      </div>
-    </div>
-  </div>
+            // Bertahap menurunkan dimensi & kualitas JPEG hingga ukuran pasti <= 100 KB
+            const dimensionSteps = [1024, 840, 720, 600, 480, 380, 300];
+            const qualitySteps = [0.82, 0.72, 0.62, 0.52, 0.42, 0.34, 0.26, 0.2];
 
-  <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      deleteDoc,
-      getDocs,
-      onSnapshot,
-      writeBatch
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+            let bestResult = null;
 
-    // ==================== 1. KONFIGURASI FIREBASE PROYEK SIPOIN-PB ====================
-    const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAGi6pItdjywZddLXzQZyWm4mYzTZc6ySk",
-      authDomain: "sipoin-pb.firebaseapp.com",
-      projectId: "sipoin-pb",
-      storageBucket: "sipoin-pb.firebasestorage.app",
-      messagingSenderId: "855396084763",
-      appId: "1:855396084763:web:659e65d8b1c75d94045cbe",
-      measurementId: "G-Z0FWCZ3MG2"
+            for (const maxDim of dimensionSteps) {
+              const scale = Math.min(1, maxDim / Math.max(origW, origH));
+              const targetW = Math.max(1, Math.round(origW * scale));
+              const targetH = Math.max(1, Math.round(origH * scale));
+
+              canvas.width = targetW;
+              canvas.height = targetH;
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, targetW, targetH);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = "high";
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+
+              for (const q of qualitySteps) {
+                const dataUrl = canvas.toDataURL("image/jpeg", q);
+                const sizeBytes = getDataUrlByteSize(dataUrl);
+                bestResult = {
+                  dataUrl,
+                  sizeBytes,
+                  originalBytes: file.size || 0,
+                  width: targetW,
+                  height: targetH
+                };
+                if (sizeBytes <= maxBytes) {
+                  return resolve(bestResult);
+                }
+              }
+            }
+
+            resolve(bestResult);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.clearCatatFoto = () => {
+      state.catatFotoBase64 = "";
+      const input = document.getElementById("catat-foto");
+      if (input) input.value = "";
+      document.getElementById("catat-foto-preview-wrap").classList.add("hidden");
+      document.getElementById("btn-clear-foto").classList.add("hidden");
+      const sizeInfoEl = document.getElementById("catat-foto-size-info");
+      if (sizeInfoEl) sizeInfoEl.textContent = "Ukuran: -";
     };
 
     const APP_ID = typeof __app_id !== "undefined" ? __app_id : "sipoin-sekolah-v2";
@@ -3768,98 +3781,25 @@
       document.getElementById("catat-foto")?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        state.catatFotoBase64 = await compressImageFile(file);
-        document.getElementById("catat-foto-preview").src = state.catatFotoBase64;
-        document.getElementById("catat-foto-preview-wrap").classList.remove("hidden");
-        document.getElementById("btn-clear-foto").classList.remove("hidden");
-      });
-
-      document.getElementById("form-catat")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        let stuId = document.getElementById("catat-siswa").value;
-        let vioId = document.getElementById("catat-pelanggaran").value;
-        const waktu = document.getElementById("catat-waktu").value || getLocalDateTimeInputValue();
-        const ket = document.getElementById("catat-keterangan").value.trim();
-
-        if (!stuId && stuInput?.value.trim()) {
-          const typed = stuInput.value.trim().toLowerCase();
-          const exactStu = state.students.find(
-            (s) =>
-              String(s.nama || "").toLowerCase() === typed ||
-              `${String(s.nama || "").toLowerCase()} (${String(s.kelas || "").toLowerCase()})` === typed
-          );
-          if (exactStu) stuId = exactStu.id;
-        }
-        if (!vioId && vioInput?.value.trim()) {
-          const typedV = vioInput.value.trim().toLowerCase();
-          const exactVio = state.violations.find((v) => String(v.nama || "").toLowerCase() === typedV);
-          if (exactVio) vioId = exactVio.id;
-        }
-
-        const stu = state.students.find((s) => String(s.id) === String(stuId));
-        const vio = state.violations.find((v) => String(v.id) === String(vioId));
-        if (!stu) {
-          stuInput?.focus();
-          renderStudentAutocomplete(true);
-          return showToast("Ketik dan pilih nama siswa dari daftar.", "error");
-        }
-        if (!vio) {
-          vioInput?.focus();
-          renderViolationAutocomplete(true);
-          return showToast("Ketik dan pilih jenis pelanggaran dari daftar.", "error");
-        }
-
-        const docId = `REC_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const newRecord = {
-          docId,
-          ID_Catatan: docId,
-          ID_Siswa: stu.id,
-          "Nama Siswa": stu.nama,
-          Kelas: stu.kelas,
-          "Jenis Pelanggaran": vio.nama,
-          Klasifikasi: vio.klasifikasi || "Ringan",
-          Point: Number(vio.poin) || 0,
-          Tanggal: waktu.slice(0, 10),
-          Waktu_input: waktu,
-          Nama_Guru: state.currentUser?.nama || state.currentUser?.username || "Guru",
-          Keterangan: ket,
-          Foto: state.catatFotoBase64 || ""
-        };
-
-        state.records.unshift(newRecord);
-        saveLocalData();
-        renderAllActiveViews();
-        await syncDocToCloud("qpoin_v2_records", docId, newRecord);
-
-        document.getElementById("catat-siswa").value = "";
-        if (stuInput) stuInput.value = "";
-        document.getElementById("btn-clear-siswa")?.classList.add("hidden");
-
-        document.getElementById("catat-pelanggaran").value = "";
-        if (vioInput) vioInput.value = "";
-        document.getElementById("btn-clear-pelanggaran")?.classList.add("hidden");
-
-        document.getElementById("catat-keterangan").value = "";
-        document.getElementById("catat-waktu").value = getLocalDateTimeInputValue();
-        document.getElementById("catat-siswa-preview").classList.add("hidden");
-        document.getElementById("catat-pelanggaran-preview").classList.add("hidden");
-        renderLiveStudentProfile(null);
-        window.clearCatatFoto();
-
-        const currentRole = normalizeRole(state.currentUser?.role);
-        if (currentRole === "guru" || currentRole === "walas") {
-          const sumBox = document.getElementById("guru-saved-summary");
-          if (sumBox) {
-            sumBox.innerHTML = `
-              <div><span class="text-slate-400">Siswa:</span> <b>${escapeHtml(stu.nama)}</b> (${escapeHtml(stu.kelas)})</div>
-              <div><span class="text-slate-400">Pelanggaran:</span> <b>${escapeHtml(vio.nama)}</b></div>
-              <div><span class="text-slate-400">Tambahan Poin:</span> <b class="text-rose-600">+${Number(vio.poin) || 0} Poin</b></div>
-              <div><span class="text-slate-400">Waktu:</span> <b>${escapeHtml(waktu.replace("T", " "))}</b></div>
-            `;
+        try {
+          const compressed = await compressImageFile(file, 98 * 1024);
+          if (!compressed || !compressed.dataUrl) {
+            return showToast("Gagal memproses foto bukti.", "error");
           }
-          document.getElementById("modal-guru-saved").classList.remove("hidden");
-        } else {
-          showToast(`Pelanggaran ${stu.nama} (+${vio.poin} poin) tersimpan!`);
+          state.catatFotoBase64 = compressed.dataUrl;
+          document.getElementById("catat-foto-preview").src = compressed.dataUrl;
+          const sizeInfoEl = document.getElementById("catat-foto-size-info");
+          if (sizeInfoEl) {
+            const origText = compressed.originalBytes ? ` (dari ${formatFileSize(compressed.originalBytes)})` : "";
+            sizeInfoEl.textContent = `Ukuran: ${formatFileSize(compressed.sizeBytes)}${origText} • ${compressed.width}x${compressed.height}px`;
+          }
+          document.getElementById("catat-foto-preview-wrap").classList.remove("hidden");
+          document.getElementById("btn-clear-foto").classList.remove("hidden");
+          refreshIcons();
+          showToast(`Foto dikompres menjadi ${formatFileSize(compressed.sizeBytes)} (≤ 100 KB).`);
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Gagal mengompres foto.", "error");
         }
       });
 
