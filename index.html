@@ -1052,7 +1052,7 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. Modal Pop-up Konfirmasi Tersimpan (Khusus Guru setelah Catat) -->
+  <!-- 1. Modal Pop-up Konfirmasi Tersimpan (Khusus Guru & Wali Kelas setelah Catat) -->
   <div id="modal-guru-saved" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl animate-in">
       <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center ring-8 ring-emerald-50">
@@ -1263,6 +1263,103 @@
             <i data-lucide="check-circle" class="w-5 h-5"></i>
           </div>
           <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Import Excel Berhasil</h3>
+            <p class="text-[11px] text-slate-500 font-medium">Ringkasan data yang berhasil dibaca &amp; disinkronkan</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('modal-import-summary').classList.add('hidden')" class="p-1.5 rounded-xl bg-white text-slate-500 hover:text-slate-800 shadow-sm">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="import-summary-body" class="p-5 overflow-y-auto space-y-3 text-xs"></div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+        <button type="button" onclick="document.getElementById('modal-import-summary').classList.add('hidden')" class="px-5 py-2.5 rounded-xl btn-primary text-xs font-extrabold">
+          Tutup &amp; Lihat Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Modal Status & Pengaturan Cloud Sync (Firebase) -->
+  <div id="modal-cloud-sync" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-in overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-indigo-50/70">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Status Cloud Sync (Firebase)</h3>
+            <p class="text-[11px] text-slate-500 font-medium">Sinkronisasi realtime lintas HP guru &amp; laptop admin</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('modal-cloud-sync').classList.add('hidden')" class="p-1.5 rounded-xl bg-white text-slate-500 hover:text-slate-800 shadow-sm">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div id="cloud-modal-status-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="window.forceCloudResync()" class="py-2.5 px-3.5 rounded-xl btn-primary text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Hubungkan / Sync Ulang
+          </button>
+          <button type="button" onclick="window.copyShareLink()" class="py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i> Salin Link HP Guru
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cloud-config-input" class="font-extrabold text-slate-800">Tempel Konfigurasi Firebase (sipoin-pb)</label>
+            <button type="button" onclick="window.resetCustomFirebaseConfig()" class="text-[11px] font-bold text-rose-600 hover:underline">Reset</button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Salin objek <code>firebaseConfig</code> dari <b>Firebase Console &rarr; Project Settings</b> lalu tempel di bawah agar perangkat ini langsung terhubung ke Cloud (atau tempel permanen ke variabel <code>MANUAL_FIREBASE_CONFIG</code> di dalam file <code>index.html</code>).
+          </p>
+          <textarea id="cloud-config-input" rows="5" placeholder='{&#10;  "apiKey": "AIzaSy...",&#10;  "authDomain": "sipoin-pb.firebaseapp.com",&#10;  "projectId": "sipoin-pb",&#10;  "storageBucket": "sipoin-pb.firebasestorage.app",&#10;  "messagingSenderId": "...",&#10;  "appId": "..."&#10;}'
+            class="w-full p-3 rounded-xl border border-slate-200 bg-white font-mono text-[11px] text-slate-800"></textarea>
+          <button type="button" onclick="window.saveCustomFirebaseConfig()" class="w-full py-2.5 px-4 rounded-xl btn-slate text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> Simpan &amp; Hubungkan ke Cloud
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+        <button type="button" onclick="document.getElementById('modal-cloud-sync').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION MODULE SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      getDocs,
+      writeBatch,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==================== 1. KONFIGURASI FIREBASE & UTILITAS KOMPRESI FOTO ====================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGi6pItdjywZddLXzQZyWm4mYzTZc6ySk",
+      authDomain: "sipoin-pb.firebaseapp.com",
+      projectId: "sipoin-pb",
+      storageBucket: "sipoin-pb.firebasestorage.app",
+      messagingSenderId: "855396084763",
+      appId: "1:855396084763:web:659e65d8b1c75d94045cbe",
+      measurementId: "G-Z0FWCZ3MG2"
+    };
+
     function formatFileSize(bytes) {
       if (!bytes || bytes <= 0) return "0 KB";
       if (bytes < 1024) return `${bytes} B`;
@@ -1404,8 +1501,81 @@
 
     let chartKelasInstance = null;
     let chartKlasifikasiInstance = null;
+    let firebaseUnsubscribers = [];
+    let firebaseAuthTimeout = null;
 
-    // ==================== 4. HELPER & NORMALIZER FUNCTIONS ====================
+    // ==================== 4. HELPER FIRESTORE & UTILITAS UMUM ====================
+    function getColRef(colName) {
+      return collection(state.db, "artifacts", APP_ID, "public", "data", colName);
+    }
+
+    function getDocRef(colName, docId) {
+      return doc(state.db, "artifacts", APP_ID, "public", "data", colName, String(docId));
+    }
+
+    async function syncDocToCloud(colName, docId, data) {
+      if (!state.db || !state.auth?.currentUser || !docId) return;
+      try {
+        await setDoc(getDocRef(colName, docId), { ...data }, { merge: true });
+      } catch (err) {
+        console.error("Gagal sync dokumen ke Cloud:", colName, docId, err);
+        showToast(`Gagal menyimpan ke Cloud (${colName}): ${err.message}`, "error");
+      }
+    }
+
+    async function deleteDocFromCloud(colName, docId) {
+      if (!state.db || !state.auth?.currentUser || !docId) return;
+      try {
+        await deleteDoc(getDocRef(colName, docId));
+      } catch (err) {
+        console.error("Gagal hapus dokumen di Cloud:", colName, docId, err);
+        showToast(`Gagal menghapus dari Cloud (${colName}): ${err.message}`, "error");
+      }
+    }
+
+    async function syncCollectionBatchToCloud(colName, items, idKey = "id") {
+      if (!state.db || !state.auth?.currentUser || !Array.isArray(items) || !items.length) return;
+      try {
+        const CHUNK_SIZE = 450;
+        for (let i = 0; i < items.length; i += CHUNK_SIZE) {
+          const batch = writeBatch(state.db);
+          const chunk = items.slice(i, i + CHUNK_SIZE);
+          let opsCount = 0;
+          chunk.forEach((item) => {
+            const docId = String(item[idKey] || item.id || item.docId || "").trim();
+            if (docId) {
+              batch.set(getDocRef(colName, docId), { ...item }, { merge: true });
+              opsCount++;
+            }
+          });
+          if (opsCount > 0) await batch.commit();
+        }
+      } catch (err) {
+        console.error("Gagal batch sync ke Cloud:", colName, err);
+      }
+    }
+
+    async function replaceCollectionInCloud(colName, items, idKey = "id") {
+      if (!state.db || !state.auth?.currentUser || !Array.isArray(items)) return;
+      try {
+        const existingSnap = await getDocs(getColRef(colName));
+        const newIds = new Set(
+          items.map((item) => String(item[idKey] || item.id || item.docId || "").trim()).filter(Boolean)
+        );
+        const toDelete = existingSnap.docs.filter((d) => !newIds.has(d.id));
+        const CHUNK_SIZE = 450;
+        for (let i = 0; i < toDelete.length; i += CHUNK_SIZE) {
+          const batch = writeBatch(state.db);
+          toDelete.slice(i, i + CHUNK_SIZE).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+        await syncCollectionBatchToCloud(colName, items, idKey);
+      } catch (err) {
+        console.error("Gagal replace koleksi di Cloud:", colName, err);
+        showToast(`Gagal sinkron koleksi (${colName}): ${err.message}`, "error");
+      }
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1737,81 +1907,54 @@
       }
     }
 
-    function getColRef(colName) {
-      return collection(state.db, "artifacts", APP_ID, "public", "data", colName);
-    }
-
-    async function syncDocToCloud(colName, docId, data) {
-      if (!state.cloudConnected || !state.db) return;
-      try {
-        await setDoc(doc(getColRef(colName), String(docId)), data, { merge: true });
-      } catch (err) {
-        console.error("Gagal simpan ke Cloud:", err);
-        state.cloudError = err.message || String(err);
+    async function initFirebaseSync() {
+      // Bersihkan listener & timeout lama agar reconnect selalu bersih
+      firebaseUnsubscribers.forEach((unsub) => {
+        try { unsub(); } catch {}
+      });
+      firebaseUnsubscribers = [];
+      if (firebaseAuthTimeout) {
+        clearTimeout(firebaseAuthTimeout);
+        firebaseAuthTimeout = null;
       }
-    }
 
-    async function deleteDocFromCloud(colName, docId) {
-      if (!state.cloudConnected || !state.db) return;
-      try {
-        await deleteDoc(doc(getColRef(colName), String(docId)));
-      } catch (err) {
-        console.error("Gagal hapus di Cloud:", err);
-      }
-    }
-
-    async function replaceCollectionInCloud(colName, items, idField = "id") {
-      if (!state.cloudConnected || !state.db || !items.length) return;
-      try {
-        const keepIds = new Set(items.map((item, idx) => String(item[idField] || `${colName}_${idx}`)));
-        const existingSnap = await getDocs(getColRef(colName));
-        const staleDocs = existingSnap.docs.filter((d) => !keepIds.has(String(d.id)));
-
-        for (let i = 0; i < staleDocs.length; i += 400) {
-          const delBatch = writeBatch(state.db);
-          staleDocs.slice(i, i + 400).forEach((d) => delBatch.delete(d.ref));
-          await delBatch.commit();
-        }
-
-        for (let i = 0; i < items.length; i += 400) {
-          const setBatch = writeBatch(state.db);
-          items.slice(i, i + 400).forEach((item, idx) => {
-            const id = String(item[idField] || `${colName}_${i + idx}`);
-            setBatch.set(doc(getColRef(colName), id), { ...item, [idField]: id });
-          });
-          await setBatch.commit();
-        }
-      } catch (err) {
-        console.error("Gagal replace koleksi Cloud:", err);
-      }
-    }
-
-    async function syncCollectionBatchToCloud(colName, items, idField = "id") {
-      if (!state.cloudConnected || !state.db || !items.length) return;
-      const chunkSize = 400;
-      for (let i = 0; i < items.length; i += chunkSize) {
-        const batch = writeBatch(state.db);
-        const chunk = items.slice(i, i + chunkSize);
-        chunk.forEach((item, idx) => {
-          const id = String(item[idField] || `${colName}_${i + idx}`);
-          batch.set(doc(getColRef(colName), id), { ...item, [idField]: id }, { merge: true });
-        });
-        await batch.commit();
-      }
-    }
-
-    function initFirebaseSync() {
       const cfg = getActiveFirebaseConfig();
-      if (!cfg || !cfg.apiKey) {
-        state.cloudError = "Konfigurasi Firebase belum diisi.";
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        state.cloudConnected = false;
+        state.cloudError =
+          "Konfigurasi Firebase belum terpasang pada index.html. Silakan tempel objek firebaseConfig proyek sipoin-pb pada kolom di bawah ini atau isi variabel MANUAL_FIREBASE_CONFIG di dalam file index.html.";
         updateCloudBadges();
         return;
       }
 
+      const heroBadge = document.getElementById("login-hero-status-badge");
+      if (heroBadge) {
+        heroBadge.innerHTML = `
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
+          </span>
+          Menghubungkan ke Cloud (${escapeHtml(cfg.projectId)})...`;
+      }
+
       try {
+        // Hindari error app/duplicate-app saat reconnect dengan konfigurasi baru
+        const existingApps = getApps();
+        if (existingApps.length) {
+          await Promise.all(existingApps.map((a) => deleteApp(a).catch(() => {})));
+        }
+
         const app = initializeApp(cfg);
         state.auth = getAuth(app);
         state.db = getFirestore(app);
+
+        firebaseAuthTimeout = setTimeout(() => {
+          if (!state.cloudConnected && !state.cloudError) {
+            state.cloudError =
+              "Koneksi ke Firebase melebihi batas waktu. Periksa koneksi internet, Authorized Domains, atau status Anonymous Sign-in di Firebase Authentication.";
+            updateCloudBadges();
+          }
+        }, 10000);
 
         signInAnonymously(state.auth).catch((err) => {
           state.cloudConnected = false;
@@ -1819,75 +1962,102 @@
           updateCloudBadges();
         });
 
-        onAuthStateChanged(state.auth, (user) => {
+        const unsubAuth = onAuthStateChanged(state.auth, (user) => {
           if (!user) return;
+          if (firebaseAuthTimeout) {
+            clearTimeout(firebaseAuthTimeout);
+            firebaseAuthTimeout = null;
+          }
           state.cloudConnected = true;
           state.cloudError = "";
           updateCloudBadges();
 
-          onSnapshot(
-            getColRef("qpoin_v2_students"),
-            (snap) => {
-              if (!snap.empty) {
-                state.students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                saveLocalData();
-                renderAllActiveViews();
-              } else if (state.students.length) {
-                syncCollectionBatchToCloud("qpoin_v2_students", state.students, "id");
-              }
-            },
-            (err) => {
-              state.cloudConnected = false;
-              state.cloudError = `Firestore Students Error: ${err.message}`;
-              updateCloudBadges();
-            }
+          const handleSnapError = (label) => (err) => {
+            state.cloudConnected = false;
+            state.cloudError = `Firestore ${label} Error: ${err.message}`;
+            updateCloudBadges();
+          };
+
+          firebaseUnsubscribers.push(
+            onSnapshot(
+              getColRef("qpoin_v2_students"),
+              (snap) => {
+                if (!snap.empty) {
+                  state.students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  saveLocalData();
+                  renderAllActiveViews();
+                } else if (state.students.length) {
+                  syncCollectionBatchToCloud("qpoin_v2_students", state.students, "id");
+                }
+              },
+              handleSnapError("Students")
+            )
           );
 
-          onSnapshot(getColRef("qpoin_v2_violations"), (snap) => {
-            if (!snap.empty) {
-              state.violations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-              saveLocalData();
-              renderAllActiveViews();
-            } else if (state.violations.length) {
-              syncCollectionBatchToCloud("qpoin_v2_violations", state.violations, "id");
-            }
-          });
-
-          onSnapshot(getColRef("qpoin_v2_records"), (snap) => {
-            const cloudRecords = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
-            cloudRecords.sort((a, b) =>
-              String(b.Waktu_input || b.Tanggal || "").localeCompare(String(a.Waktu_input || a.Tanggal || ""))
-            );
-            state.records = cloudRecords;
-            saveLocalData();
-            renderAllActiveViews();
-          });
-
-          onSnapshot(getColRef("qpoin_v2_users"), (snap) => {
-            if (!snap.empty) {
-              const normalized = snap.docs
-                .map((d, idx) => normalizeUserRecord({ id: d.id, ...d.data() }, idx))
-                .filter(Boolean);
-              if (normalized.length) {
-                state.users = normalized;
-                saveLocalData();
-                if (state.currentUser) {
-                  const updatedMe = state.users.find(
-                    (u) => String(u.username).toLowerCase() === String(state.currentUser.username).toLowerCase()
-                  );
-                  if (updatedMe) {
-                    state.currentUser = updatedMe;
-                    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(updatedMe));
-                    applyRolePermissions();
-                  }
+          firebaseUnsubscribers.push(
+            onSnapshot(
+              getColRef("qpoin_v2_violations"),
+              (snap) => {
+                if (!snap.empty) {
+                  state.violations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  saveLocalData();
+                  renderAllActiveViews();
+                } else if (state.violations.length) {
+                  syncCollectionBatchToCloud("qpoin_v2_violations", state.violations, "id");
                 }
+              },
+              handleSnapError("Violations")
+            )
+          );
+
+          firebaseUnsubscribers.push(
+            onSnapshot(
+              getColRef("qpoin_v2_records"),
+              (snap) => {
+                const cloudRecords = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
+                cloudRecords.sort((a, b) =>
+                  String(b.Waktu_input || b.Tanggal || "").localeCompare(String(a.Waktu_input || a.Tanggal || ""))
+                );
+                state.records = cloudRecords;
+                saveLocalData();
                 renderAllActiveViews();
-              }
-            } else if (state.users.length) {
-              syncCollectionBatchToCloud("qpoin_v2_users", state.users, "id");
-            }
-          });
+              },
+              handleSnapError("Records")
+            )
+          );
+
+          firebaseUnsubscribers.push(
+            onSnapshot(
+              getColRef("qpoin_v2_users"),
+              (snap) => {
+                if (!snap.empty) {
+                  const normalized = snap.docs
+                    .map((d, idx) => normalizeUserRecord({ id: d.id, ...d.data() }, idx))
+                    .filter(Boolean);
+                  if (normalized.length) {
+                    state.users = normalized;
+                    saveLocalData();
+                    if (state.currentUser) {
+                      const updatedMe = state.users.find(
+                        (u) => String(u.username).toLowerCase() === String(state.currentUser.username).toLowerCase()
+                      );
+                      if (updatedMe) {
+                        state.currentUser = updatedMe;
+                        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(updatedMe));
+                        applyRolePermissions();
+                      }
+                    }
+                    renderAllActiveViews();
+                  }
+                } else if (state.users.length) {
+                  syncCollectionBatchToCloud("qpoin_v2_users", state.users, "id");
+                }
+              },
+              handleSnapError("Users")
+            )
+          );
         });
+        firebaseUnsubscribers.push(unsubAuth);
       } catch (err) {
         state.cloudConnected = false;
         state.cloudError = err.message || String(err);
@@ -1946,7 +2116,7 @@
         logoBox.className = "w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shrink-0 overflow-hidden";
         logoutBtn.className = "p-2.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white transition active:scale-95";
 
-        // Jika menu aktif > 1 (misal Walas: Catat, Rekap, Riwayat), tampilkan tab navigasi desktop. Jika hanya 1 (Guru: Catat), sembunyikan tab menu agar bersih.
+        // Jika menu aktif > 1 (misal Walas: Catat, Rekap, Riwayat, Ubah Password), tampilkan tab navigasi desktop. Jika hanya 1 (Guru: Catat), sembunyikan tab menu agar bersih.
         if (activeMenus.length > 1) {
           centerNav.className = "hidden lg:flex items-center gap-1.5 bg-white/15 backdrop-blur-md p-1.5 rounded-2xl border border-white/20";
           centerNav.innerHTML = activeMenus
@@ -3583,14 +3753,48 @@
     };
 
     // ==================== 11. CLOUD MODAL & SHARE LINK ====================
+    function parseFirebaseConfigText(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return null;
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch {}
+
+      const fields = [
+        "apiKey",
+        "authDomain",
+        "projectId",
+        "storageBucket",
+        "messagingSenderId",
+        "appId",
+        "measurementId",
+        "databaseURL"
+      ];
+      const extracted = {};
+      for (const f of fields) {
+        const re = new RegExp(`["']?${f}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = text.match(re);
+        if (match && match[1]) extracted[f] = match[1].trim();
+      }
+      return extracted.apiKey && extracted.projectId ? extracted : null;
+    }
+
     window.openCloudModal = () => {
       const box = document.getElementById("cloud-modal-status-box");
+      const cfgInput = document.getElementById("cloud-config-input");
+      const activeCfg = getActiveFirebaseConfig();
+
+      if (cfgInput && activeCfg) {
+        cfgInput.value = JSON.stringify(activeCfg, null, 2);
+      }
+
       if (box) {
         if (state.cloudConnected) {
           box.innerHTML = `
             <div class="flex items-center gap-2 text-emerald-700 font-extrabold">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <span>Terhubung ke Firebase Cloud Realtime</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Terhubung ke Firebase Cloud Realtime (${escapeHtml(activeCfg?.projectId || "-")})</span>
             </div>
             <p class="text-slate-600">Semua HP guru, wali kelas, dan laptop otomatis menyinkronkan data siswa, akun user, dan catatan pelanggaran secara realtime.</p>
             <div class="text-[11px] text-slate-500 pt-1">Tersinkron: <b>${state.students.length}</b> Siswa • <b>${state.users.length}</b> User • <b>${state.records.length}</b> Riwayat</div>
@@ -3599,18 +3803,48 @@
           box.innerHTML = `
             <div class="flex items-center gap-2 text-amber-700 font-extrabold">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              <span>Berjalan di Mode Lokal (Offline / Auth Belum Aktif)</span>
+              <span>Berjalan di Mode Lokal (Belum Terhubung ke Cloud)</span>
             </div>
-            <p class="text-slate-600">${escapeHtml(state.cloudError || "Memeriksa koneksi internet & Firebase Authentication...")}</p>
+            <p class="text-slate-600 leading-relaxed">${escapeHtml(state.cloudError || "Memeriksa koneksi internet & konfigurasi Firebase...")}</p>
           `;
         }
       }
-      document.getElementById("modal-cloud-sync").classList.remove("hidden");
+      document.getElementById("modal-cloud-sync")?.classList.remove("hidden");
+      refreshIcons();
+    };
+
+    window.saveCustomFirebaseConfig = async () => {
+      const raw = document.getElementById("cloud-config-input")?.value || "";
+      const parsed = parseFirebaseConfigText(raw);
+      if (!parsed) {
+        return showToast("Format firebaseConfig tidak valid. Pastikan berisi apiKey & projectId.", "error");
+      }
+      try {
+        localStorage.setItem("sipoin_custom_fb_cfg", JSON.stringify(parsed));
+        state.cloudError = "";
+        showToast(`Konfigurasi ${parsed.projectId} disimpan. Menghubungkan...`, "info");
+        await initFirebaseSync();
+        window.openCloudModal();
+      } catch (err) {
+        showToast("Gagal menyimpan konfigurasi: " + err.message, "error");
+      }
+    };
+
+    window.resetCustomFirebaseConfig = async () => {
+      localStorage.removeItem("sipoin_custom_fb_cfg");
+      const cfgInput = document.getElementById("cloud-config-input");
+      if (cfgInput) cfgInput.value = "";
+      state.cloudConnected = false;
+      state.cloudError = "";
+      await initFirebaseSync();
+      window.openCloudModal();
+      showToast("Konfigurasi kustom direset.", "info");
     };
 
     window.forceCloudResync = async () => {
       if (!state.cloudConnected) {
-        initFirebaseSync();
+        await initFirebaseSync();
+        window.openCloudModal();
         return showToast("Mencoba menghubungkan ulang ke Firebase...", "info");
       }
       await replaceCollectionInCloud("qpoin_v2_students", state.students, "id");
@@ -3624,39 +3858,23 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const shareUrl = cfg ? `${baseUrl}?cfg=${btoa(JSON.stringify(cfg))}` : baseUrl;
       try {
-        await navigator.clipboard.writeText(shareUrl);
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
         showToast("Link SiPoin terhubung berhasil disalin!");
       } catch {
         showToast("Salin URL browser Anda untuk dibagikan ke HP lain.", "info");
       }
-    };
-
-    function compressImageFile(file, maxWidth = 720, quality = 0.65) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const scale = Math.min(1, maxWidth / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.clearCatatFoto = () => {
-      state.catatFotoBase64 = "";
-      const input = document.getElementById("catat-foto");
-      if (input) input.value = "";
-      document.getElementById("catat-foto-preview-wrap").classList.add("hidden");
-      document.getElementById("btn-clear-foto").classList.add("hidden");
     };
 
     // ==================== 12. EVENT LISTENERS & INIT ====================
@@ -3800,6 +4018,87 @@
         } catch (err) {
           console.error(err);
           showToast(err.message || "Gagal mengompres foto.", "error");
+        }
+      });
+
+      document.getElementById("form-catat")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const studentId = document.getElementById("catat-siswa")?.value || "";
+        const violationId = document.getElementById("catat-pelanggaran")?.value || "";
+        const waktuVal = document.getElementById("catat-waktu")?.value || getLocalDateTimeInputValue();
+        const ketVal = document.getElementById("catat-keterangan")?.value.trim() || "";
+
+        const stu = state.students.find((s) => String(s.id) === String(studentId));
+        const vio = state.violations.find((v) => String(v.id) === String(violationId));
+
+        if (!stu) {
+          return showToast("Silakan pilih siswa dari daftar pencarian terlebih dahulu.", "error");
+        }
+        if (!vio) {
+          return showToast("Silakan pilih jenis pelanggaran dari daftar pencarian terlebih dahulu.", "error");
+        }
+
+        const submitBtn = document.getElementById("btn-submit-catat");
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const docId = `C_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const newRecord = {
+            docId,
+            ID_Catatan: docId,
+            ID_Siswa: stu.id,
+            "Nama Siswa": stu.nama,
+            Kelas: stu.kelas,
+            ID_Pelanggaran: vio.id,
+            "Jenis Pelanggaran": vio.nama,
+            Klasifikasi: vio.klasifikasi || "Ringan",
+            Point: Number(vio.poin) || 0,
+            Waktu_input: waktuVal,
+            Tanggal: waktuVal.slice(0, 10),
+            Keterangan: ketVal,
+            Foto: state.catatFotoBase64 || "",
+            Nama_Guru: state.currentUser?.nama || state.currentUser?.username || "Guru",
+            Username_Guru: state.currentUser?.username || ""
+          };
+
+          state.records.unshift(newRecord);
+          saveLocalData();
+          renderAllActiveViews();
+          await syncDocToCloud("qpoin_v2_records", docId, newRecord);
+
+          // Reset form pencatatan
+          window.clearSelectedStudent();
+          window.clearSelectedViolation();
+          document.getElementById("catat-siswa-dropdown")?.classList.add("hidden");
+          document.getElementById("catat-pelanggaran-dropdown")?.classList.add("hidden");
+          const ketEl = document.getElementById("catat-keterangan");
+          if (ketEl) ketEl.value = "";
+          const waktuEl = document.getElementById("catat-waktu");
+          if (waktuEl) waktuEl.value = getLocalDateTimeInputValue();
+          window.clearCatatFoto();
+
+          const role = normalizeRole(state.currentUser?.role);
+          if (role === "walas" || role === "guru") {
+            const summaryEl = document.getElementById("guru-saved-summary");
+            if (summaryEl) {
+              summaryEl.innerHTML = `
+                <div><b>Siswa:</b> ${escapeHtml(stu.nama)} (${escapeHtml(stu.kelas)})</div>
+                <div><b>Pelanggaran:</b> ${escapeHtml(vio.nama)}</div>
+                <div><b>Tambahan Poin:</b> <span class="text-rose-600 font-extrabold">+${Number(vio.poin) || 0} Poin</span></div>
+                <div><b>Waktu:</b> ${escapeHtml(waktuVal.replace("T", " "))}</div>
+                ${newRecord.Foto ? `<div class="text-emerald-700 font-bold">Bukti foto terlampir (&le; 100 KB)</div>` : ""}
+              `;
+            }
+            document.getElementById("modal-guru-saved")?.classList.remove("hidden");
+            refreshIcons();
+          } else {
+            showToast(`Catatan untuk ${stu.nama} (+${Number(vio.poin) || 0} Poin) berhasil disimpan.`);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("Gagal menyimpan catatan pelanggaran: " + (err.message || err), "error");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
 
